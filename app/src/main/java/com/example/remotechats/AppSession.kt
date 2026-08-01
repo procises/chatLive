@@ -19,7 +19,7 @@ object AppSession {
     }
 
     var baseUrl: String
-        get() = prefs.getString(KEY_BASE_URL, "http://10.0.2.2:8080") ?: "http://10.0.2.2:8080"
+        get() = prefs.getString(KEY_BASE_URL, "http://192.168.0.107:8080") ?: "http://192.168.0.107:8080"
         set(value) {
             prefs.edit().putString(KEY_BASE_URL, value.trimEnd('/')).apply()
         }
