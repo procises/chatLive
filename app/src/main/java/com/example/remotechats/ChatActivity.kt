@@ -4,8 +4,11 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.MotionEvent
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -27,6 +30,16 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
     private val recorder by lazy { VoiceRecorder(this) }
     private val player by lazy { VoicePlayer(this) }
     private var recording = false
+
+    private val amplitudeHandler = Handler(Looper.getMainLooper())
+    private val amplitudeRunnable = object : Runnable {
+        override fun run() {
+            if (recording) {
+                binding.voiceLevel.setLevel(normalizedLevel(recorder.amplitude()))
+                amplitudeHandler.postDelayed(this, 100L)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +74,7 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
     override fun onDestroy() {
         socket.close()
         player.stop()
+        amplitudeHandler.removeCallbacks(amplitudeRunnable)
         super.onDestroy()
     }
 
@@ -111,7 +125,10 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
             return
         }
         recording = recorder.start()
-        if (!recording) {
+        if (recording) {
+            binding.recordOverlay.visibility = View.VISIBLE
+            amplitudeHandler.post(amplitudeRunnable)
+        } else {
             Toast.makeText(this, "录音启动失败", Toast.LENGTH_SHORT).show()
         }
     }
@@ -119,6 +136,8 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
     private fun stopRecording() {
         if (!recording) return
         recording = false
+        amplitudeHandler.removeCallbacks(amplitudeRunnable)
+        binding.recordOverlay.visibility = View.GONE
         val result = recorder.stop() ?: return
         if (result.durationMs < 500) {
             result.file.delete()
@@ -174,6 +193,14 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
     private fun goLogin() {
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
+    }
+
+    private fun normalizedLevel(amplitude: Int): Float {
+        if (amplitude <= 0) return 0f
+        val minLog = 2.0
+        val maxLog = Math.log10(32767.0)
+        val log = Math.log10(amplitude.coerceAtLeast(100).toDouble())
+        return ((log - minLog) / (maxLog - minLog)).toFloat().coerceIn(0f, 1f)
     }
 
     private fun scrollToBottom() {

@@ -36,6 +36,8 @@ class VoiceRecorder(private val context: Context) {
         }
     }
 
+    fun amplitude(): Int = recorder?.maxAmplitude ?: 0
+
     fun stop(): Result? {
         val file = outputFile ?: return null
         val duration = System.currentTimeMillis() - startedAt
