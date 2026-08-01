@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.MotionEvent
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -72,6 +73,7 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
             adapter.notifyDataSetChanged()
             scrollToBottom()
         } catch (e: Exception) {
+            Log.e("ChatActivity", "loadHistory failed", e)
             Toast.makeText(this, e.message ?: "历史加载失败", Toast.LENGTH_SHORT).show()
         }
     }

@@ -1,6 +1,9 @@
 package com.example.remotechats
 
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
@@ -48,8 +51,7 @@ class ChatApi(private val baseUrl: String, private val tokenProvider: () -> Stri
             .header("Authorization", "Bearer ${tokenProvider().orEmpty()}")
             .get()
             .build()
-        val response = execute(request)
-        return response.parseJson().optJSONArray("messages") ?: JSONArray()
+        return executeJson(request).optJSONArray("messages") ?: JSONArray()
     }
 
     suspend fun uploadVoice(file: File, mime: String): JSONObject {
@@ -62,7 +64,7 @@ class ChatApi(private val baseUrl: String, private val tokenProvider: () -> Stri
             .header("Authorization", "Bearer ${tokenProvider().orEmpty()}")
             .post(body)
             .build()
-        return execute(request).parseJson()
+        return executeJson(request)
     }
 
     private suspend fun post(path: String, json: JSONObject): JSONObject {
@@ -70,7 +72,11 @@ class ChatApi(private val baseUrl: String, private val tokenProvider: () -> Stri
             .url(baseUrl + path)
             .post(json.toString().toRequestBody(jsonMediaType))
             .build()
-        return execute(request).parseJson()
+        return executeJson(request)
+    }
+
+    private suspend fun executeJson(request: Request): JSONObject = withContext(Dispatchers.IO) {
+        execute(request).parseJson()
     }
 
     private suspend fun execute(request: Request): Response = suspendCancellableCoroutine { cont ->
@@ -78,6 +84,7 @@ class ChatApi(private val baseUrl: String, private val tokenProvider: () -> Stri
         cont.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
+                Log.w("ChatApi", "request failed: ${request.method} ${request.url}", e)
                 if (cont.isActive) cont.resumeWithException(e)
             }
 
@@ -90,7 +97,10 @@ class ChatApi(private val baseUrl: String, private val tokenProvider: () -> Stri
     private fun Response.parseJson(): JSONObject {
         use { resp ->
             val text = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}: $text")
+            if (!resp.isSuccessful) {
+                Log.w("ChatApi", "HTTP ${resp.code}: $text")
+                throw IOException("HTTP ${resp.code}: $text")
+            }
             return JSONObject(text)
         }
     }
