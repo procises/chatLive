@@ -82,7 +82,7 @@ class VoiceSpeakerView @JvmOverloads constructor(
                 arcCenterX + arcWidth / 2f,
                 centerY + arcHeight / 2f
             )
-            canvas.drawArc(rect, 90f, 180f, false, strokePaint)
+            canvas.drawArc(rect, -90f, 180f, false, strokePaint)
         }
     }
 }
