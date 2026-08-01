@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      routes:
+        - id: chat-rest
+          uri: lb://chat-service
+          predicates:
+            - Path=/api/**,/files/**,/healthz
+        - id: chat-ws
+          uri: lb:ws://chat-service
+          predicates:
+            - Path=/ws
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true

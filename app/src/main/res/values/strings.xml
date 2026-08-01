@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">远程聊天</string>
+    <string name="server_url_hint">服务器地址</string>
+    <string name="username_hint">用户名</string>
+    <string name="password_hint">密码</string>
+    <string name="nickname_hint">昵称（注册时填写）</string>
+    <string name="login">登录</string>
+    <string name="register">注册</string>
+    <string name="switch_to_register">切换到注册</string>
+    <string name="switch_to_login">切换到登录</string>
+    <string name="chat_title">公共聊天室</string>
+    <string name="input_hint">输入消息</string>
+    <string name="send">发送</string>
+    <string name="hold_to_talk">按住说话</string>
+    <string name="logout">退出</string>
+    <string name="voice">语音</string>
+    <string name="online">在线 %1$d 人</string>
+</resources>
