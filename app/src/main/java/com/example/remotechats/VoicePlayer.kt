@@ -8,6 +8,8 @@ class VoicePlayer(private val context: Context) {
 
     private var player: MediaPlayer? = null
 
+    var onCompletion: (() -> Unit)? = null
+
     fun play(url: String) {
         stop()
         player = MediaPlayer().apply {
@@ -19,7 +21,10 @@ class VoicePlayer(private val context: Context) {
             )
             setDataSource(url)
             setOnPreparedListener { start() }
-            setOnCompletionListener { stop() }
+            setOnCompletionListener {
+                onCompletion?.invoke()
+                stop()
+            }
             prepareAsync()
         }
     }

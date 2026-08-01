@@ -38,14 +38,11 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
-            <TextView
-                android:id="@+id/voiceLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/voice"
-                android:textColor="@color/color_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <com.example.remotechats.VoiceSpeakerView
+                android:id="@+id/voiceSpeaker"
+                android:layout_width="30dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center_vertical" />
 
             <TextView
                 android:id="@+id/voiceDuration"

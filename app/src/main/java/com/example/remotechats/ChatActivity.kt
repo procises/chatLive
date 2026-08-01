@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -30,6 +31,8 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
     private val recorder by lazy { VoiceRecorder(this) }
     private val player by lazy { VoicePlayer(this) }
     private var recording = false
+    private var playingMessageKey: String? = null
+    private val onlineUsers = mutableListOf<String>()
 
     private val amplitudeHandler = Handler(Looper.getMainLooper())
     private val amplitudeRunnable = object : Runnable {
@@ -65,6 +68,7 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
             true
         }
         binding.btnLogout.setOnClickListener { logout() }
+        binding.onlineCount.setOnClickListener { showOnlineUsers() }
 
         lifecycleScope.launch { loadHistory() }
         socket = ChatSocket(baseUrl, AppSession.token ?: "", this)
@@ -181,7 +185,35 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
 
     private fun playVoice(message: Message) {
         val url = message.voiceUrl ?: return
+        val key = message.id?.toString() ?: message.clientId
+        if (playingMessageKey == key) {
+            player.stop()
+            setVoicePlaying(null)
+            return
+        }
+        setVoicePlaying(key)
+        player.onCompletion = {
+            runOnUiThread { setVoicePlaying(null) }
+        }
         player.play(AppSession.baseUrl + url)
+    }
+
+    private fun setVoicePlaying(key: String?) {
+        playingMessageKey = key
+        adapter.playingMessageKey = key
+        adapter.notifyDataSetChanged()
+    }
+
+    private fun showOnlineUsers() {
+        if (onlineUsers.isEmpty()) {
+            Toast.makeText(this, "当前无人在线", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.online_title, onlineUsers.size))
+            .setItems(onlineUsers.toTypedArray(), null)
+            .setPositiveButton(R.string.close, null)
+            .show()
     }
 
     private fun logout() {
@@ -220,7 +252,13 @@ class ChatActivity : AppCompatActivity(), ChatSocket.Listener {
 
     override fun onPresence(online: JSONArray) {
         runOnUiThread {
-            binding.onlineCount.text = getString(R.string.online, online.length())
+            onlineUsers.clear()
+            for (i in 0 until online.length()) {
+                val user = online.optJSONObject(i)
+                val nickname = user?.optString("nickname").orEmpty()
+                if (nickname.isNotEmpty()) onlineUsers.add(nickname)
+            }
+            binding.onlineCount.text = getString(R.string.online, onlineUsers.size)
         }
     }
 

@@ -29,13 +29,15 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/onlineCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:textColor="#DDE3FF"
-                android:textSize="13sp" />
+        <TextView
+            android:id="@+id/onlineCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:padding="8dp"
+            android:textColor="#DDE3FF"
+            android:textSize="13sp" />
 
             <Button
                 android:id="@+id/btnLogout"

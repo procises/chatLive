@@ -13,6 +13,8 @@ class MessageAdapter(
     private val onVoiceClick: (Message) -> Unit
 ) : RecyclerView.Adapter<MessageAdapter.VH>() {
 
+    var playingMessageKey: String? = null
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val binding = ItemMessageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return VH(binding)
@@ -37,6 +39,9 @@ class MessageAdapter(
                 binding.textContent.visibility = View.GONE
                 binding.voiceBox.visibility = View.VISIBLE
                 binding.voiceDuration.text = formatDuration(message.durationMs ?: 0)
+                binding.voiceSpeaker.setPlaying(
+                    (message.id?.toString() ?: message.clientId) == playingMessageKey
+                )
                 binding.voiceBox.setOnClickListener { onVoiceClick(message) }
             } else {
                 binding.voiceBox.visibility = View.GONE
