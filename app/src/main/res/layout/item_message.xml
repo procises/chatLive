@@ -40,8 +40,8 @@
 
             <com.example.remotechats.VoiceSpeakerView
                 android:id="@+id/voiceSpeaker"
-                android:layout_width="30dp"
-                android:layout_height="26dp"
+                android:layout_width="46dp"
+                android:layout_height="32dp"
                 android:layout_gravity="center_vertical" />
 
             <TextView

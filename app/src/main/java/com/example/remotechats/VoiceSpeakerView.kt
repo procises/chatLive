@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
@@ -20,23 +19,23 @@ class VoiceSpeakerView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
 
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(63, 81, 181)
-        style = Paint.Style.FILL
-    }
-
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(63, 81, 181)
         style = Paint.Style.STROKE
-        strokeWidth = 2.2f * density
+        strokeWidth = 2.4f * density
         strokeCap = Paint.Cap.ROUND
     }
+
+    private val arcOffsets = floatArrayOf(-12f, 0f, 12f)
+    private val arcWidth = 6f * density
+    private val minHeight = 9f * density
+    private val maxHeight = 26f * density
 
     private var phase = 0f
     private var playing = false
 
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 650L
+        duration = 700L
         repeatCount = ValueAnimator.INFINITE
         addUpdateListener {
             phase = it.animatedValue as Float
@@ -65,48 +64,25 @@ class VoiceSpeakerView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val angle = phase * 2f * PI.toFloat()
-        val bob = if (playing) 1.6f * density * sin(angle) else 0f
-        val centerY = height / 2f + bob
+        val centerX = width / 2f
+        val centerY = height / 2f
 
-        val speakerWidth = 9f * density
-        val speakerHeight = 11f * density
-        val left = width / 2f - speakerWidth
-        val top = centerY - speakerHeight / 2f
-        val hornRight = left + speakerWidth * 1.9f
-
-        canvas.drawRoundRect(
-            left,
-            top,
-            left + speakerWidth,
-            top + speakerHeight,
-            2f * density,
-            2f * density,
-            fillPaint
-        )
-
-        val horn = Path().apply {
-            moveTo(left + speakerWidth, top + 1.6f * density)
-            lineTo(hornRight, centerY - 4.5f * density)
-            lineTo(hornRight, centerY + 4.5f * density)
-            lineTo(left + speakerWidth, top + speakerHeight - 1.6f * density)
-            close()
+        for (i in arcOffsets.indices) {
+            val phaseOffset = i * 2f * PI.toFloat() / 3f
+            val level = if (playing) {
+                0.3f + 0.7f * (0.5f + 0.5f * sin(angle + phaseOffset))
+            } else {
+                0.3f + 0.2f * i
+            }
+            val arcHeight = minHeight + (maxHeight - minHeight) * level
+            val arcCenterX = centerX + arcOffsets[i] * density
+            val rect = RectF(
+                arcCenterX - arcWidth / 2f,
+                centerY - arcHeight / 2f,
+                arcCenterX + arcWidth / 2f,
+                centerY + arcHeight / 2f
+            )
+            canvas.drawArc(rect, 90f, 180f, false, strokePaint)
         }
-        canvas.drawPath(horn, fillPaint)
-
-        val waveCenterX = hornRight + 3.2f * density
-        val radius1 = (4.5f + if (playing) 2.8f * sin(angle) else 0.6f) * density
-        val radius2 = (8f + if (playing) 3.2f * sin(angle + 1.3f) else 0.8f) * density
-        drawWave(canvas, waveCenterX, centerY, radius1)
-        drawWave(canvas, waveCenterX, centerY, radius2)
-    }
-
-    private fun drawWave(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
-        canvas.drawArc(
-            RectF(centerX - radius, centerY - radius, centerX + radius, centerY + radius),
-            -45f,
-            90f,
-            false,
-            strokePaint
-        )
     }
 }
